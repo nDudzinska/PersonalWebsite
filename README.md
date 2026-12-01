@@ -1,16 +1,25 @@
-# Garden Hub
+# Socializer
 
-An interactive garden planner with a task list, sowing calendar, and personal photo gallery.
+An interactive, responsive meetup planner for friends. Data is stored in the browser (`localStorage`) and no server or build process is required.
 
-## Page sections
+## Deploying to GitHub Pages
 
-HTML fragments are loaded from `partials/` into matching `data-partial` slots in `index.html`. The dashboard views are split into `today.html`, `tasks.html`, `calendar.html`, and `gallery.html`. All four views, along with the sidebar, header, and modals, are required to start the interactive app.
+1. Commit and push the files to the `main` branch:
 
-## GitHub Pages
+```bash
+git add .
+git commit -m "Create meetup planner"
+git push origin main
+```
 
-1. Upload the project files to the `main` branch of a GitHub repository.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
+2. Open **Settings → Pages** in the repository.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 4. Select the `main` branch and the `/ (root)` folder, then click **Save**.
+5. Wait for the site to be published. It will be available at `https://<username>.github.io/<repository-name>/`.
 
-Tasks, sowing events, and photos are stored locally in the browser using `localStorage`.
+The repository does not require any library or build process. Project files are organized as follows:
+
+- `index.html` — page structure,
+- `css/` — stylesheets,
+- `js/` — JavaScript and initial data,
+- `README.md` — setup and deployment instructions.

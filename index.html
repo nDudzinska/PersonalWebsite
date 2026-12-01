@@ -3,32 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#315845">
-  <title>Garden Hub — mój ogród</title>
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Socializer — planuj spotkania</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/botanical.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/refresh.css">
 </head>
 <body>
-  <div id="sidebarSlot" data-partial="sidebar"></div>
-
-  <main class="main">
-    <div id="headerSlot" data-partial="header"></div>
-    <div class="content">
-      <div id="todaySlot" data-partial="today"></div>
-      <div id="tasksSlot" data-partial="tasks"></div>
-      <div id="calendarSlot" data-partial="calendar"></div>
-      <div id="gallerySlot" data-partial="gallery"></div>
-    </div>
-  </main>
-
-  <div id="modalsSlot" data-partial="modals"></div>
-
-  <script src="js/partials.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/components/layout.js"></script>
+  <script src="js/components/dashboard.js"></script>
+  <script src="js/components/venues.js"></script>
+  <script src="js/components/expenses.js"></script>
+  <script src="js/components/attendance.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
