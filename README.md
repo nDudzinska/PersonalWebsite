@@ -1,12 +1,16 @@
-# Dookoła Koła
+# Garden Hub
 
-A responsive website for a university student science club, featuring an events calendar, a complaints and ideas inbox, a gallery, and a mini blog.
+An interactive garden planner with a task list, sowing calendar, and personal photo gallery.
+
+## Page sections
+
+HTML fragments are loaded from `partials/` into matching `data-partial` slots in `index.html`. The dashboard views are split into `today.html`, `tasks.html`, `calendar.html`, and `gallery.html`. All four views, along with the sidebar, header, and modals, are required to start the interactive app.
 
 ## GitHub Pages
 
-1. Commit and push the files to the `main` branch.
-2. In the repository settings, select **Settings → Pages**.
-3. In the **Build and deployment** section, set the source to **Deploy from a branch**.
-4. Select the `main` branch and the `/ (root)` folder.
+1. Upload the project files to the `main` branch of a GitHub repository.
+2. Open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Select the `main` branch and the `/ (root)` folder, then click **Save**.
 
-The website is static and does not require a build process or additional dependencies.
+Tasks, sowing events, and photos are stored locally in the browser using `localStorage`.

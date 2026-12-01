@@ -1,18 +1,29 @@
-export function initNavigation() {
-  const menuToggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('#main-nav');
+GardenHub.showView = function (name) {
+  GardenHub.$$('.view').forEach(view => view.classList.remove('active'));
+  GardenHub.$(`#${name}View`).classList.add('active');
+  GardenHub.$$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.view === name));
+  GardenHub.$('.sidebar').classList.remove('open');
 
-  if (!menuToggle || !nav) return;
+  if (name === 'calendar') GardenHub.renderCalendar();
+  if (name === 'gallery') GardenHub.renderGallery();
+  if (name === 'tasks') GardenHub.renderTasks();
+  if (name === 'today') GardenHub.renderDashboard();
+};
 
-  menuToggle.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('open');
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
+GardenHub.setupNavigation = function () {
+  GardenHub.$('#todayDate').textContent = GardenHub.fmtDate(GardenHub.today);
+
+  const month = GardenHub.today.getMonth();
+  const season = month < 2 ? 'Zima' : month < 5 ? 'Wiosna' : month < 8 ? 'Lato' : month < 11 ? 'Jesień' : 'Zima';
+  GardenHub.$('#seasonLabel').textContent = `${season} ${GardenHub.today.getFullYear()}`;
+
+  GardenHub.$$('.nav-item').forEach(button => {
+    button.addEventListener('click', () => GardenHub.showView(button.dataset.view));
   });
 
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    });
+  GardenHub.$$('[data-view-link]').forEach(button => {
+    button.addEventListener('click', () => GardenHub.showView(button.dataset.viewLink));
   });
-}
+
+  GardenHub.$('#menuButton').addEventListener('click', () => GardenHub.$('.sidebar').classList.toggle('open'));
+};

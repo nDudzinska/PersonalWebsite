@@ -1,82 +1,69 @@
-export function initCalendar() {
-  const calendarGrid = document.querySelector('#calendarGrid');
-  const calendarTitle = document.querySelector('#calendarTitle');
-  const eventItems = [...document.querySelectorAll('.event-item')];
-  const prevMonth = document.querySelector('#prevMonth');
-  const nextMonth = document.querySelector('#nextMonth');
+GardenHub.renderCalendar = function () {
+  const year = GardenHub.viewDate.getFullYear();
+  const month = GardenHub.viewDate.getMonth();
+  GardenHub.$('#calendarTitle').textContent = GardenHub.viewDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
 
-  if (!calendarGrid || !calendarTitle) return;
+  const firstDay = new Date(year, month, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const previousMonthDays = new Date(year, month, 0).getDate();
+  let html = '';
 
-  let visibleMonth = new Date(2026, 11, 1);
-  const monthNames = [
-    'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
-    'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'
-  ];
+  for (let index = 0; index < 42; index++) {
+    const number = index - startOffset + 1;
+    let day;
+    let className = '';
 
-  function renderCalendar() {
-    const year = visibleMonth.getFullYear();
-    const month = visibleMonth.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const offset = (firstDay.getDay() + 6) % 7;
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daysInPreviousMonth = new Date(year, month, 0).getDate();
-
-    calendarTitle.textContent = `${monthNames[month]} ${year}`;
-    calendarGrid.innerHTML = '';
-
-    for (let index = 0; index < 42; index += 1) {
-      let day;
-      let cellMonth = month;
-      let cellYear = year;
-
-      if (index < offset) {
-        day = daysInPreviousMonth - offset + index + 1;
-        cellMonth -= 1;
-      } else if (index >= offset + daysInMonth) {
-        day = index - offset - daysInMonth + 1;
-        cellMonth += 1;
-      } else {
-        day = index - offset + 1;
-      }
-
-      const date = new Date(cellYear, cellMonth, day);
-      const isoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const button = document.createElement('button');
-
-      button.className = 'day';
-      button.type = 'button';
-      button.setAttribute('role', 'gridcell');
-      button.innerHTML = `<span>${day}</span>`;
-
-      if (index < offset || index >= offset + daysInMonth) {
-        button.classList.add('muted');
-      }
-      if (isoDate === '2026-12-12') button.classList.add('today');
-      if (eventItems.some((item) => item.dataset.date === isoDate)) {
-        button.classList.add('has-event');
-      }
-
-      button.addEventListener('click', () => {
-        document.querySelectorAll('.day.selected').forEach((cell) => cell.classList.remove('selected'));
-        button.classList.add('selected');
-
-        const matchingEvent = eventItems.find((item) => item.dataset.date === isoDate);
-        matchingEvent?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-
-      calendarGrid.appendChild(button);
+    if (number < 1) {
+      day = previousMonthDays + number;
+      className = 'other';
+    } else if (number > daysInMonth) {
+      day = number - daysInMonth;
+      className = 'other';
+    } else {
+      day = number;
     }
+
+    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    if (!className && day === GardenHub.today.getDate() && month === GardenHub.today.getMonth() && year === GardenHub.today.getFullYear()) {
+      className = 'today';
+    }
+
+    const dayEvents = className === 'other'
+      ? []
+      : GardenHub.events.filter(event => event.date === iso);
+
+    html += `<div class="calendar-day ${className}"><span class="day-number">${day}</span>${dayEvents.map(event => `<span class="calendar-event ${event.color}">${GardenHub.escapeHtml(event.name)}</span>`).join('')}</div>`;
   }
 
-  prevMonth?.addEventListener('click', () => {
-    visibleMonth.setMonth(visibleMonth.getMonth() - 1);
-    renderCalendar();
-  });
+  GardenHub.$('#calendarGrid').innerHTML = html;
+};
 
-  nextMonth?.addEventListener('click', () => {
-    visibleMonth.setMonth(visibleMonth.getMonth() + 1);
-    renderCalendar();
-  });
+GardenHub.setupCalendar = function () {
+  GardenHub.$('#prevMonth').onclick = () => {
+    GardenHub.viewDate = new Date(GardenHub.viewDate.getFullYear(), GardenHub.viewDate.getMonth() - 1, 1);
+    GardenHub.renderCalendar();
+  };
 
-  renderCalendar();
-}
+  GardenHub.$('#nextMonth').onclick = () => {
+    GardenHub.viewDate = new Date(GardenHub.viewDate.getFullYear(), GardenHub.viewDate.getMonth() + 1, 1);
+    GardenHub.renderCalendar();
+  };
+
+  GardenHub.$('#eventAddButton').onclick = () => GardenHub.openModal('eventModal');
+
+  GardenHub.$('#eventForm').addEventListener('submit', event => {
+    event.preventDefault();
+    GardenHub.events.push({
+      id: Date.now(),
+      name: GardenHub.$('#eventName').value.trim(),
+      date: GardenHub.$('#eventDate').value,
+      color: GardenHub.$('#eventColor').value
+    });
+    GardenHub.save();
+    GardenHub.closeModals();
+    event.target.reset();
+    GardenHub.renderCalendar();
+    GardenHub.renderDashboard();
+  });
+};

@@ -1,12 +1,11 @@
-import { initCalendar } from './calendar.js';
-import { initNavigation } from './navigation.js';
-import { initGallery } from './gallery.js';
-import { initSuggestionForm } from './suggestion.js';
-import { loadPageFragments } from './pageFragments.js';
+// App start point
+GardenHub.setupNavigation();
+GardenHub.setupTasks();
+GardenHub.setupCalendar();
+GardenHub.setupGallery();
+GardenHub.setupModals();
 
-await loadPageFragments();
-
-initNavigation();
-initCalendar();
-initGallery();
-initSuggestionForm();
+GardenHub.renderDashboard();
+GardenHub.renderTasks();
+GardenHub.renderCalendar();
+GardenHub.renderGallery();

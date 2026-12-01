@@ -1,42 +1,48 @@
-export function initGallery() {
-  const filterButtons = document.querySelectorAll('.gallery-filters button');
-  const galleryItems = document.querySelectorAll('.gallery-item');
-  const lightbox = document.querySelector('#lightbox');
-  const lightboxImage = document.querySelector('#lightboxImage');
-  const lightboxCaption = document.querySelector('#lightboxCaption');
-  const closeLightbox = document.querySelector('#closeLightbox');
+GardenHub.renderGallery = function () {
+  GardenHub.$('#galleryGrid').innerHTML = GardenHub.photos.length
+    ? GardenHub.photos.map(photo => `<article class="photo-card"><img src="${photo.image}" alt="${GardenHub.escapeHtml(photo.title)}"><div class="photo-info"><button class="photo-delete" data-photo-delete="${photo.id}" aria-label="Usuń zdjęcie">×</button><h3>${GardenHub.escapeHtml(photo.title)}</h3><p>${GardenHub.escapeHtml(photo.description)}</p><small>${new Date(photo.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}</small></div></article>`).join('')
+    : '<div class="panel empty-state" style="grid-column:1/-1;padding:60px">Twój ogród dopiero zaczyna się rozwijać.<br>Dodaj pierwsze zdjęcie!</div>';
 
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      filterButtons.forEach((item) => item.classList.remove('active'));
-      button.classList.add('active');
+  GardenHub.$$('[data-photo-delete]').forEach(button => {
+    button.onclick = () => {
+      GardenHub.photos = GardenHub.photos.filter(photo => photo.id !== Number(button.dataset.photoDelete));
+      GardenHub.save();
+      GardenHub.renderGallery();
+      GardenHub.renderDashboard();
+    };
+  });
+};
 
-      const filter = button.dataset.filter;
-      galleryItems.forEach((item) => {
-        item.classList.toggle('hidden', filter !== 'all' && item.dataset.category !== filter);
+GardenHub.setupGallery = function () {
+  GardenHub.$('#photoAddButton').onclick = () => GardenHub.openModal('photoModal');
+
+  GardenHub.$('#photoFile').addEventListener('change', event => {
+    if (event.target.files[0]) {
+      GardenHub.$('#uploadBox').querySelector('span').textContent = event.target.files[0].name;
+    }
+  });
+
+  GardenHub.$('#photoForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const file = GardenHub.$('#photoFile').files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      GardenHub.photos.unshift({
+        id: Date.now(),
+        title: GardenHub.$('#photoTitle').value.trim(),
+        description: GardenHub.$('#photoDescription').value.trim(),
+        image: reader.result,
+        date: new Date().toISOString()
       });
-    });
+      GardenHub.save();
+      GardenHub.closeModals();
+      event.target.reset();
+      GardenHub.$('#uploadBox').querySelector('span').textContent = 'Wybierz zdjęcie';
+      GardenHub.renderGallery();
+      GardenHub.renderDashboard();
+    };
+    reader.readAsDataURL(file);
   });
-
-  if (!lightbox || !lightboxImage || !lightboxCaption) return;
-
-  galleryItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      const image = item.querySelector('img');
-      if (!image) return;
-
-      lightboxImage.src = image.src;
-      lightboxImage.alt = image.alt;
-      lightboxCaption.textContent = item.dataset.caption || '';
-      lightbox.classList.add('open');
-    });
-  });
-
-  closeLightbox?.addEventListener('click', () => lightbox.classList.remove('open'));
-  lightbox.addEventListener('click', (event) => {
-    if (event.target === lightbox) lightbox.classList.remove('open');
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') lightbox.classList.remove('open');
-  });
-}
+};
